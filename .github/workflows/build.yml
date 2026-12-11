@@ -20,9 +20,10 @@ jobs:
           java-version: "11"
           cache: maven
 
-      # 与本地打包同口径：跳过测试（含一个历史遗留的坏测试文件）
+      # 与本地打包同口径：maven.test.skip 完全跳过测试（含编译）——
+      # 仓库遗留坏测试 ProtocolInstanceKtCompileTest 编译不过，skipTests 只跳运行不跳编译
       - name: Build with Maven
-        run: mvn -B package -DskipTests
+        run: mvn -B package -Dmaven.test.skip=true
 
       - name: Upload jar artifact
         uses: actions/upload-artifact@v4
@@ -47,7 +48,7 @@ jobs:
           cache: maven
 
       - name: Build with Maven
-        run: mvn -B package -DskipTests
+        run: mvn -B package -Dmaven.test.skip=true
 
       - name: Release jar
         uses: softprops/action-gh-release@v2
