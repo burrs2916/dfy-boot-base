@@ -1,0 +1,85 @@
+# 喷雾设备模块配置
+spray:
+  # 网络扫描配置
+  network:
+    # 默认扫描超时时间（毫秒）
+    scan-timeout-ms: 5000
+    # 默认扫描端口
+    default-port: 8080
+    # 默认扫描网段
+    default-cidr: 192.168.1.0/24
+    # 最大并发扫描数
+    max-concurrent-scans: 100
+  
+  # TCP服务器配置
+  server:
+    # 服务器监听端口
+    port: 9876
+    # 服务器监听地址
+    host: 0.0.0.0
+    # 最大连接数
+    max-connections: 1000
+    # 空闲超时时间（秒）
+    idle-timeout-seconds: 300
+    # 是否启用SSL/TLS
+    ssl: false
+    # SSL证书路径
+    cert-path: ""
+    # SSL密钥路径
+    key-path: ""
+  
+  # 协议处理配置
+  protocol:
+    # 最大消息大小（字节）
+    max-message-size: 65536
+    # 是否启用日志记录
+    enable-logging: true
+    # 是否启用消息验证
+    validate-messages: true
+    # 支持的协议类型
+    supported-protocols:
+      - SPRAY
+      - GENERIC
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    cn.iocoder.dfy.module.iot.spray: DEBUG
+    network: INFO  # 网络通信日志
+    io.vertx: INFO
+    org.springframework: INFO
+
+# 服务器配置
+server:
+  port: 8081
+  servlet:
+    context-path: /api
+
+# Spring配置
+spring:
+  application:
+    name: dfy-module-iot-spray
+  
+  # 数据源配置（使用H2内存数据库用于测试）
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:iot_spray;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+  
+  # JPA配置
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  
+  # H2控制台配置
+  h2:
+    console:
+      enabled: true
+      path: /h2-console

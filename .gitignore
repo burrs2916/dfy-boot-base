@@ -1,0 +1,67 @@
+# Build output
+target/
+bin/
+build/
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# Compiled files
+*.class
+*.jar
+*.war
+*.ear
+
+# Maven files
+.mvn/
+mvnw
+mvnw.cmd
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# Documentation (not needed for running the project)
+*.md
+!README.md
+!README.en.md
+
+# Scripts (not needed for basic project running)
+*.sh
+*.bat
+*.py
+
+# Test files (optional - uncomment if you want to exclude tests)
+# src/test/
+
+# Generated files
+.flattened-pom.xml
+generated-sources/
+generated-test-sources/
+
+# Package files
+*.tar.gz
+*.zip
+*.tar
+
+# 本地测试库 dump（125MB 超 GitHub 单文件限制，仅本地保留）
+sql/dfy-test-db.sql*
+
+# 本地测试库 dump（125MB 超 GitHub 单文件限制，仅本地保留）
+sql/dfy-test-db.sql*

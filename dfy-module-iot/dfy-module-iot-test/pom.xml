@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!-- 继承父模块，统一管理项目版本和基础依赖 -->
+    <parent>
+        <groupId>cn.iocoder.dfy</groupId>
+        <artifactId>dfy-module-iot</artifactId>
+        <version>${revision}</version> <!-- 版本变量由父模块定义 -->
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 当前模块信息：物联网测试模块 -->
+    <artifactId>dfy-module-iot-test</artifactId>
+    <packaging>jar</packaging> <!-- 打包类型为JAR -->
+
+    <name>${project.artifactId}</name>
+    <description>
+        物联网测试模块，主要实现TCP服务器、网络扫描、设备发现等测试功能
+    </description>
+
+    <!-- 版本变量配置：仅声明当前模块需要覆盖的版本，其他版本继承父模块 -->
+    <properties>
+        <kotlin.version>2.1.0</kotlin.version>
+        <vertx.version>4.5.15</vertx.version>
+        <kotlinx-coroutines.version>1.8.1</kotlinx-coroutines.version>
+        <jackson-module-kotlin.version>2.12.7</jackson-module-kotlin.version>
+    </properties>
+
+    <!-- 依赖版本管理：仅覆盖需要自定义的依赖版本，其余继承父模块 -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Vert.x核心库版本锁定，确保当前模块使用指定版本 -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-core</artifactId>
+                <version>${vertx.version}</version>
+            </dependency>
+            <!-- Vert.x单元测试库版本锁定，与核心库版本保持一致 -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-unit</artifactId>
+                <version>${vertx.version}</version>
+            </dependency>
+            <!-- Vertx Kotlin支持 -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-lang-kotlin</artifactId>
+                <version>${vertx.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-lang-kotlin-coroutines</artifactId>
+                <version>${vertx.version}</version>
+            </dependency>
+
+            <!-- 其他Vertx模块（根据需要添加） -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-web</artifactId>
+                <version>${vertx.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-mqtt</artifactId>
+                <version>${vertx.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- 内部模块依赖：引入项目内其他模块的API -->
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-module-system-api</artifactId>
+            <version>${revision}</version> <!-- 引用系统模块的API -->
+        </dependency>
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-module-iot-api</artifactId>
+            <version>${revision}</version> <!-- 引用物联网模块的API定义 -->
+        </dependency>
+
+        <!-- Netty DNS解析器：针对不同MacOS架构的原生依赖，仅运行时需要 -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-resolver-dns-native-macos</artifactId>
+            <classifier>osx-aarch_64</classifier> <!-- 适配Apple Silicon芯片 -->
+            <scope>runtime</scope> <!-- 仅运行时生效，不参与编译 -->
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-resolver-dns-native-macos</artifactId>
+            <classifier>osx-x86_64</classifier> <!-- 适配Intel芯片 -->
+            <scope>runtime</scope>
+        </dependency>
+
+
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+        </dependency>
+
+        <!-- 业务组件：引入项目自定义的业务 Starter -->
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-biz-tenant</artifactId> <!-- 多租户支持 -->
+        </dependency>
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-security</artifactId> <!-- 安全认证授权 -->
+        </dependency>
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-websocket</artifactId> <!-- WebSocket通信支持 -->
+        </dependency>
+
+        <!-- Kotlin核心依赖：支持Kotlin开发，版本由父模块统一管理 -->
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib</artifactId> <!-- Kotlin标准库 -->
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-reflect</artifactId> <!-- Kotlin反射库，支持注解处理 -->
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib-jdk8</artifactId> <!-- 适配JDK8的扩展库 -->
+        </dependency>
+
+        <!-- Kotlin协程支持 -->
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-jdk8</artifactId>
+        </dependency>
+        <!-- Jackson Kotlin模块 - 提供Kotlin类与JSON之间的序列化和反序列化支持 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.module</groupId>
+            <artifactId>jackson-module-kotlin</artifactId>
+
+            <version>${jackson-module-kotlin.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-lang-kotlin-coroutines</artifactId>
+            <version>${vertx.version}</version><!-- 与您的Vert.x版本保持一致 -->
+        </dependency>
+
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-core</artifactId>
+            <version>${kotlinx-coroutines.version}</version><!-- 与Kotlin 2.1.0兼容的版本 -->
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-core-jvm</artifactId>
+            <version>${kotlinx-coroutines.version}</version>
+        </dependency>
+
+        <!-- Vert.x依赖 -->
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-core</artifactId>
+            <version>${vertx.version}</version>
+        </dependency>
+        <!-- Vertx Kotlin支持 -->
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-lang-kotlin</artifactId>
+            <version>${vertx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-lang-kotlin-coroutines</artifactId>
+            <version>${vertx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-tcp-eventbus-bridge</artifactId>
+            <version>${vertx.version}</version>
+        </dependency>
+
+        <!-- Apache Commons Net 依赖 - 提供网络工具类库 -->
+        <dependency>
+            <groupId>commons-net</groupId>
+            <artifactId>commons-net</artifactId>
+        </dependency>
+
+        <!-- 测试依赖 -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Spring Data JPA 依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.hibernate</groupId>
+                    <artifactId>hibernate-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- 数据库相关依赖 -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Hibernate 核心依赖 -->
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-core</artifactId>
+        </dependency>
+
+        <!-- 任务与消息队列 -->
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-job</artifactId> <!-- 定时任务支持 -->
+        </dependency>
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-mq</artifactId> <!-- 消息队列支持 -->
+        </dependency>
+
+        <!-- Spring Boot自动配置 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+
+        <!-- 测试相关依赖 -->
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+
+
+            <!-- Kotlin编译插件 -->
+            <plugin>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-maven-plugin</artifactId>
+                <version>${kotlin.version}</version>
+                <executions>
+                    <execution>
+                        <id>compile</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>test-compile</id>
+                        <phase>test-compile</phase>
+                        <goals>
+                            <goal>test-compile</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <args>
+                        <arg>-Xjsr305=strict</arg>
+                    </args>
+                    <compilerPlugins>
+                        <plugin>spring</plugin>
+                        <plugin>jpa</plugin>
+                    </compilerPlugins>
+                    <jvmTarget>1.8</jvmTarget>
+                    <sourceDirs>
+                        <sourceDir>${project.basedir}/src/main/kotlin</sourceDir>
+                        <sourceDir>${project.basedir}/src/main/java</sourceDir>
+                    </sourceDirs>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-allopen</artifactId>
+                        <version>${kotlin.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-noarg</artifactId>
+                        <version>${kotlin.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

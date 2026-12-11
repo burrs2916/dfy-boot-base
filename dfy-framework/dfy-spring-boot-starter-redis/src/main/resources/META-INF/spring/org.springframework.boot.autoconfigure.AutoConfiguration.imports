@@ -1,0 +1,2 @@
+cn.iocoder.dfy.framework.redis.config.DfyRedisAutoConfiguration
+cn.iocoder.dfy.framework.redis.config.DfyCacheAutoConfiguration

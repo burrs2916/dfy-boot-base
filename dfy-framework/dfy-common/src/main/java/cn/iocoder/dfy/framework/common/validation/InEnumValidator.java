@@ -1,0 +1,67 @@
+package cn.iocoder.dfy.framework.common.validation;
+
+import cn.iocoder.dfy.framework.common.core.ArrayValuable;
+
+import javax.validation.ConstraintValidator;
+import javax.validation.ConstraintValidatorContext;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+public class InEnumValidator implements ConstraintValidator<InEnum, Object> {
+
+    private List<?> values;
+
+    @Override
+    public void initialize(InEnum annotation) {
+        Class<?> clazz = annotation.value();
+
+        // 检查类是否实现了 ArrayValuable 接口
+        if (ArrayValuable.class.isAssignableFrom(clazz)) {
+            try {
+                // 获取枚举常量（因为 ArrayValuable 通常由枚举实现）
+                ArrayValuable<?>[] enumConstants = (ArrayValuable<?>[]) clazz.getEnumConstants();
+                if (enumConstants != null && enumConstants.length > 0) {
+                    this.values = Arrays.asList(enumConstants[0].array());
+                } else {
+                    this.values = Collections.emptyList();
+                }
+            } catch (Exception e) {
+                // 如果获取枚举常量失败，尝试直接实例化（对于非枚举的 ArrayValuable 实现）
+                try {
+                    ArrayValuable<?> instance = (ArrayValuable<?>) clazz.getDeclaredConstructor().newInstance();
+                    this.values = Arrays.asList(instance.array());
+                } catch (Exception ex) {
+                    throw new IllegalArgumentException("无法实例化 ArrayValuable 类: " + clazz.getName(), ex);
+                }
+            }
+        } else {
+            // 对于没有实现 ArrayValuable 的枚举类，尝试使用 getEnumConstants()
+            Object[] enumConstants = clazz.getEnumConstants();
+            if (enumConstants != null && enumConstants.length > 0) {
+                this.values = Arrays.asList(enumConstants);
+            } else {
+                throw new IllegalArgumentException("类 " + clazz.getName() + " 必须实现 ArrayValuable 接口或是枚举类");
+            }
+        }
+    }
+
+    @Override
+    public boolean isValid(Object value, ConstraintValidatorContext context) {
+        // 为空时，默认不校验，即认为通过
+        if (value == null) {
+            return true;
+        }
+        // 校验通过
+        if (values.contains(value)) {
+            return true;
+        }
+        // 校验不通过，自定义提示语句
+        context.disableDefaultConstraintViolation(); // 禁用默认的 message 的值
+        context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate()
+                .replaceAll("\\{value}", values.toString())).addConstraintViolation(); // 重新添加错误提示语句
+        return false;
+    }
+
+}
+

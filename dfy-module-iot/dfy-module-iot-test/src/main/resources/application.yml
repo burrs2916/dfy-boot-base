@@ -1,0 +1,45 @@
+# IoT测试模块配置文件
+# 作者：lwc
+# 日期：2023-07-05
+
+# 服务器配置
+server:
+  port: 8080  # 默认端口，可通过启动参数覆盖
+
+# Spring配置
+spring:
+  application:
+    name: dfy-module-iot-test  # 应用名称
+  profiles:
+    active: dev  # 默认激活开发环境配置
+
+# 网络扫描配置
+network:
+  scan:
+    # 扫描配置
+    cidr: 192.168.10.0/24  # 默认扫描网段，CIDR格式
+    ports: 1883,8883,502,1502,22,23,80,443,8080,8443  # 默认扫描端口列表
+    timeout: 3000  # 连接超时时间(毫秒)
+    threads: 10  # 扫描线程数
+    retry: 2  # 重试次数
+    
+# TCP服务器配置
+tcp:
+  server:
+    port: 36750  # TCP服务器监听端口
+    host: 0.0.0.0  # 监听地址，0.0.0.0表示所有网卡
+    idle-timeout: 300  # 空闲超时时间(秒)
+    buffer-size: 4096  # 缓冲区大小(字节)
+    
+# 数据处理配置
+data:
+  processing:
+    format: JSON  # 默认数据格式：JSON, XML, BINARY
+    charset: UTF-8  # 默认字符集
+    max-message-size: 1048576  # 最大消息大小(1MB)
+
+# 日志配置
+logging:
+  level:
+    cn.iocoder.dfy.module.iot.test: DEBUG  # 测试模块日志级别
+    io.vertx: INFO  # Vert.x日志级别

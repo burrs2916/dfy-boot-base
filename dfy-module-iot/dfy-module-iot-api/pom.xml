@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!-- 继承父模块，统一管理项目版本和基础依赖 -->
+    <parent>
+        <groupId>cn.iocoder.dfy</groupId>
+        <artifactId>dfy-module-iot</artifactId>
+        <version>${revision}</version> <!-- 版本变量由父模块定义 -->
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 当前模块信息：物联网喷雾模块 -->
+    <artifactId>dfy-module-iot-api</artifactId>
+    <packaging>jar</packaging> <!-- 打包类型为JAR -->
+
+    <name>${project.artifactId}</name>
+    <properties>
+        <kotlin.version>2.1.0</kotlin.version>
+    </properties>
+    <description>
+        物联网API模块，主要定义系统对外提供的接口规范和数据结构。该模块作为系统与外部交互的契约层，确保接口的稳定性和一致性。
+
+        核心功能包括：
+        1. 接口定义：定义设备管理、产品管理、协议管理等核心功能的API接口
+        2. 数据结构：规范请求参数和响应结果的数据结构
+        3. DTO对象：定义数据传输对象，实现领域模型与外部交互的解耦
+        4. 接口文档：通过注解提供完整的API文档信息
+        5. 参数校验：定义接口参数的校验规则和约束条件
+        6. 权限声明：声明各接口的访问权限要求
+        7. 版本管理：管理API的版本变更和兼容性
+
+        设计原则：
+        - 接口定义与实现分离，确保接口稳定性
+        - 采用统一的数据结构和响应格式
+        - 完整的参数校验和错误码定义
+        - 详细的接口文档和使用示例
+        - 严格的版本管理和兼容性保证
+        - 遵循RESTful API设计规范
+        - 支持多种客户端接入（Web、移动端、第三方系统等）
+    </description>
+
+
+
+    <!-- 依赖版本管理：仅覆盖需要自定义的依赖版本，其余继承父模块 -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Vert.x核心库版本锁定，确保当前模块使用指定版本 -->
+            <!--
+                该依赖提供了 Vert.x 框架的核心功能，包括：
+                1. 事件驱动编程模型的基础实现
+                2. 非阻塞 I/O 操作的支持
+                3. 事件总线（EventBus）实现，用于组件间通信
+                4. 异步编程 API 和回调处理机制
+                5. 定时器和周期性任务调度功能
+                6. 多种并发原语和工具
+                7. 文件系统操作的异步 API
+                8. DNS 客户端功能
+                9. 数据缓冲区（Buffer）实现
+                10. 通用的 Future/Promise API
+            -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-core</artifactId>
+            </dependency>
+            <!-- Vert.x单元测试库版本锁定，与核心库版本保持一致 -->
+            <!--
+                该依赖提供了专门用于测试 Vert.x 应用程序的工具和框架，包括：
+                1. 异步测试支持，适用于 Vert.x 的非阻塞特性
+                2. 与 JUnit 和其他测试框架的集成
+                3. 测试上下文管理，简化异步测试的编写
+                4. 超时处理机制，防止测试无限等待
+                5. 断言工具，用于验证异步操作的结果
+                6. 测试报告生成功能
+                7. 模拟 Vert.x 组件的能力
+                8. 事件总线测试辅助工具
+            -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-unit</artifactId>
+            </dependency>
+            <!-- Vertx Kotlin支持 -->
+            <!--
+                该依赖提供了 Vertx 框架对 Kotlin 语言的支持，包括：
+                1. Kotlin 协程集成，使异步操作可以用同步方式编写
+                2. Kotlin DSL 风格的 API，提供更简洁的语法
+                3. Kotlin 扩展函数，增强 Vertx 核心 API 的使用体验
+                4. Kotlin 数据类与 Vertx JSON 对象的互操作性
+                5. 支持 Kotlin 的空安全特性
+            -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-lang-kotlin</artifactId>
+            </dependency>
+
+
+            <!-- 其他Vertx模块（根据需要添加） -->
+            <!--
+                Vert.x Web 模块提供了构建 Web 应用程序的全面工具集，包括：
+                1. 路由系统，用于处理 HTTP 请求的路由和分发
+                2. 请求处理器链，支持中间件模式的请求处理
+                3. 静态资源服务，用于提供静态文件
+                4. 模板引擎集成，支持多种模板技术
+                5. 表单处理，包括文件上传功能
+                6. Cookie 和会话管理
+                7. 跨域资源共享 (CORS) 支持
+                8. 身份验证和授权机制
+                9. 错误处理和异常映射
+                10. WebSocket 支持，用于实时通信
+            -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-web</artifactId>
+            </dependency>
+            <!-- Vert.x MQTT 客户端和服务器支持 -->
+            <!--
+                该依赖提供了 Vert.x 框架对 MQTT 协议的支持，包括：
+                1. MQTT 客户端实现，用于连接到 MQTT 代理服务器
+                2. MQTT 服务器实现，用于创建 MQTT 代理服务
+                3. 支持 MQTT 3.1 和 3.1.1 协议版本
+                4. QoS 级别 0、1、2 的消息传递保证
+                5. 会话和订阅管理功能
+                6. 保留消息和遗嘱消息支持
+                7. 用户认证和授权机制
+                8. 与 Vert.x 事件总线的集成
+            -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-mqtt</artifactId>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- 内部模块依赖：引入项目内其他模块的API -->
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-module-system-api</artifactId>
+            <version>${revision}</version> <!-- 引用系统模块的API -->
+        </dependency>
+
+        <!-- Netty DNS解析器：针对不同MacOS架构的原生依赖，仅运行时需要 -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-resolver-dns-native-macos</artifactId>
+            <classifier>osx-aarch_64</classifier> <!-- 适配Apple Silicon芯片 -->
+            <scope>runtime</scope> <!-- 仅运行时生效，不参与编译 -->
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-resolver-dns-native-macos</artifactId>
+            <classifier>osx-x86_64</classifier> <!-- 适配Intel芯片 -->
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Jackson 数据绑定库 -->
+        <!--
+            该依赖提供了 Jackson 的数据绑定功能，用于 Java 对象与 JSON 之间的转换，包括：
+            1. ObjectMapper 类，用于 Java 对象与 JSON 的序列化和反序列化
+            2. 树模型 API，用于动态 JSON 处理
+            3. 数据绑定注解，用于自定义序列化行为
+            4. 类型转换和处理功能
+            5. JSON 路径支持
+
+            scope 设置为 provided，表示该依赖仅在编译时使用，运行时由容器或其他模块提供，
+            这里的注释说明只有工具类需要使用到此依赖
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+        </dependency>
+        <!-- Jackson 核心库 -->
+        <!--
+            该依赖提供了 Jackson 的核心流式 JSON 处理功能，包括：
+            1. 低级别的 JSON 解析器和生成器
+            2. 流式 API，用于高效处理 JSON 数据
+            3. 基本的 JSON 令牌处理
+            4. JSON 工厂类，用于创建解析器和生成器
+            5. 底层 JSON 处理的基础设施
+
+            scope 设置为 provided，表示该依赖仅在编译时使用，运行时由容器或其他模块提供，
+            这里的注释说明只有工具类需要使用到此依赖
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+        </dependency>
+        <!-- Jackson Java 8 日期时间模块 -->
+        <!--
+            该依赖提供了 Jackson 对 Java 8 日期时间 API (JSR-310) 的支持，包括：
+            1. LocalDate、LocalTime、LocalDateTime 的序列化和反序列化
+            2. ZonedDateTime、OffsetDateTime、OffsetTime 的处理
+            3. Instant、Duration、Period 的支持
+            4. Year、YearMonth、MonthDay 等类型的处理
+            5. 自定义日期时间格式配置
+
+            scope 设置为 provided，表示该依赖仅在编译时使用，运行时由容器或其他模块提供，
+            这里的注释说明只有工具类需要使用到此依赖
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+        </dependency>
+
+        <!-- 业务组件：引入项目自定义的业务 Starter -->
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-biz-tenant</artifactId> <!-- 多租户支持 -->
+        </dependency>
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-security</artifactId> <!-- 安全认证授权 -->
+        </dependency>
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-websocket</artifactId> <!-- WebSocket通信支持 -->
+        </dependency>
+
+        <!-- Kotlin核心依赖：支持Kotlin开发，版本由父模块统一管理 -->
+        <!--
+            该依赖提供了 Kotlin 编程语言的标准库，包括：
+            1. Kotlin 语言的核心功能和类型
+            2. 集合框架（List、Map、Set等）的 Kotlin 实现
+            3. 字符串处理工具和扩展函数
+            4. 协程基础支持
+            5. 标准数学运算和函数
+            6. 文件和 I/O 操作的 Kotlin API
+            7. 反射功能的基础支持
+            8. 序列（Sequence）API 用于惰性集合操作
+            9. 结果类型（Result）用于函数式错误处理
+            10. 扩展函数和属性，增强 Java 标准库类型
+        -->
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib</artifactId> <!-- Kotlin标准库 -->
+        </dependency>
+
+        <!-- Kotlin反射库 -->
+        <!--
+            该依赖提供了 Kotlin 语言的反射功能，包括：
+            1. 运行时类型信息访问
+            2. 类和属性的元数据检查
+            3. 动态调用方法和访问属性
+            4. 注解处理和解析
+            5. 泛型类型信息获取
+            6. 可空性信息检查
+            7. 构造函数动态调用
+            8. 扩展函数和属性的反射支持
+            9. 协程相关元数据访问
+            10. 与 Java 反射 API 的互操作性
+        -->
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-reflect</artifactId> <!-- Kotlin反射库，支持注解处理 -->
+        </dependency>
+        <!-- Kotlin JDK 8 标准库 -->
+        <!--
+            该依赖提供了 Kotlin 语言针对 JDK 8 的扩展支持，包括：
+            1. JDK 8 特有 API 的 Kotlin 友好包装
+            2. Java 8 流 API 的 Kotlin 扩展
+            3. Java 8 时间 API 的 Kotlin 扩展
+            4. Optional 类的 Kotlin 扩展
+            5. 函数式接口的 Kotlin 支持
+            6. 针对 JDK 8 优化的标准库功能
+            7. 更高效的集合操作实现
+            8. 利用 JDK 8 特性的字符串处理
+        -->
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib-jdk8</artifactId> <!-- 适配JDK8的扩展库 -->
+        </dependency>
+
+        <!-- Kotlin协程支持 -->
+        <!--
+            该依赖提供了 Kotlin 协程的核心功能，包括：
+            1. 协程构建器（launch、async、runBlocking 等）
+            2. 协程作用域（CoroutineScope）
+            3. 协程上下文（CoroutineContext）
+            4. 协程调度器（Dispatchers）
+            5. 结构化并发支持
+            6. 取消和异常处理机制
+            7. 流（Flow）API 用于异步数据流
+            8. 通道（Channel）用于协程间通信
+            9. 互斥锁（Mutex）和信号量（Semaphore）等并发原语
+            10. 协程测试支持
+        -->
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-reactor</artifactId>
+        </dependency>
+        <!-- Kotlin JDK 8 协程扩展库 -->
+        <!--
+            该依赖提供了 Kotlin 协程与 Java 8 特性的集成支持，包括：
+            1. CompletableFuture 与协程的互操作性
+            2. Java 8 Stream API 的协程支持
+            3. 将挂起函数转换为 CompletableFuture
+            4. 将 CompletableFuture 转换为 Deferred 对象
+            5. Optional 类型的协程扩展
+            6. 时间 API 的协程集成
+            7. 函数式接口的协程适配器
+            8. 基于 JDK 8 特性的协程优化
+        -->
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-jdk8</artifactId>
+        </dependency>
+
+        <!-- Vert.x TCP 事件总线桥接库 -->
+        <!--
+            该依赖提供了 Vert.x 事件总线与 TCP 协议的桥接功能，包括：
+            1. 通过 TCP 连接暴露 Vert.x 事件总线
+            2. 允许非 Vert.x 应用通过 TCP 协议与 Vert.x 事件总线通信
+            3. 支持多种客户端语言和平台接入事件总线
+            4. 提供消息格式转换和协议适配
+            5. 支持认证和授权机制
+            6. 提供消息过滤和路由功能
+            7. 支持双向通信模式
+            8. 可配置的网络参数和安全选项
+        -->
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-tcp-eventbus-bridge</artifactId>
+        </dependency>
+
+        <!-- Jackson Kotlin模块 -->
+        <!--
+            该依赖提供了 Jackson JSON 处理库对 Kotlin 语言特性的支持，包括：
+            1. Kotlin 数据类的自动序列化和反序列化
+            2. Kotlin 可空类型的处理
+            3. Kotlin 默认参数值的支持
+            4. Kotlin 伴生对象的处理
+            5. Kotlin 集合类型的支持
+            6. Kotlin 属性命名约定的适配
+            7. Kotlin 密封类的支持
+            8. Kotlin 对象声明的处理
+            9. Kotlin 扩展属性的支持
+            10. 与 Kotlin 反射库的集成
+        -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.module</groupId>
+            <artifactId>jackson-module-kotlin</artifactId>
+        </dependency>
+
+        <!-- Vert.x Kotlin 协程支持 -->
+        <!--
+            该依赖提供了 Vert.x 与 Kotlin 协程的集成，包括：
+            1. 将 Vert.x 的回调式 API 转换为基于协程的挂起函数
+            2. 提供 await 系列函数，简化异步操作的处理
+            3. 支持在协程上下文中使用 Vert.x 的事件循环
+            4. 提供协程作用域与 Vert.x 上下文的集成
+            5. 异步结果的简化处理机制
+            6. 支持协程中的异常传播和处理
+            7. 提供用于启动协程的扩展函数
+            8. CoroutineVerticle 类，用于编写基于协程的 Verticle
+        -->
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-lang-kotlin-coroutines</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-core-jvm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-core</artifactId>
+        </dependency>
+
+        <!-- Apache Commons Net 依赖 - 提供网络工具类库 -->
+        <dependency>
+            <groupId>commons-net</groupId>
+            <artifactId>commons-net</artifactId>
+        </dependency>
+
+        <!-- 测试依赖 -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Spring Data JPA 依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.hibernate</groupId>
+                    <artifactId>hibernate-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- 数据库相关依赖 -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Hibernate 核心依赖 -->
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-core</artifactId>
+        </dependency>
+
+        <!-- 任务与消息队列 -->
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-job</artifactId> <!-- 定时任务支持 -->
+        </dependency>
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-mq</artifactId> <!-- 消息队列支持 -->
+        </dependency>
+
+        <!-- Spring Boot自动配置 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+
+
+        <!-- 测试相关依赖 -->
+        <dependency>
+            <groupId>cn.iocoder.dfy</groupId>
+            <artifactId>dfy-spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Kotlin编译插件 -->
+            <plugin>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-maven-plugin</artifactId>
+                <version>${kotlin.version}</version>
+                <executions>
+                    <execution>
+                        <id>compile</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>test-compile</id>
+                        <phase>test-compile</phase>
+                        <goals>
+                            <goal>test-compile</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <args>
+                        <arg>-Xjsr305=strict</arg>
+                    </args>
+                    <compilerPlugins>
+                        <plugin>spring</plugin>
+                        <plugin>jpa</plugin>
+                    </compilerPlugins>
+                    <jvmTarget>1.8</jvmTarget>
+                    <sourceDirs>
+                        <sourceDir>${project.basedir}/src/main/kotlin</sourceDir>
+                        <sourceDir>${project.basedir}/src/main/java</sourceDir>
+                    </sourceDirs>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-allopen</artifactId>
+                        <version>${kotlin.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-noarg</artifactId>
+                        <version>${kotlin.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+<!--                <configuration>-->
+<!--                    <source>1.8</source>-->
+<!--                    <target>1.8</target>-->
+<!--                </configuration>-->
+            </plugin>
+        </plugins>
+    </build>
+</project>
